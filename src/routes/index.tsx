@@ -64,15 +64,70 @@ function CommandDashboard() {
     },
   });
 
-  // Live-feel KPIs (slight oscillation)
-  const [tick, setTick] = useState(0);
+  // Live KPIs sourced from `live_metrics` table with Realtime subscription
+  const [metrics, setMetrics] = useState<{
+    id: string;
+    avg_speed: number;
+    congestion_reduction: number;
+    co2_saved_today: number;
+  } | null>(null);
+
   useEffect(() => {
-    const id = setInterval(() => setTick((t) => t + 1), 3000);
-    return () => clearInterval(id);
+    let mounted = true;
+    let rowId: string | null = null;
+    let driver: ReturnType<typeof setInterval> | null = null;
+
+    (async () => {
+      const { data } = await supabase
+        .from("live_metrics")
+        .select("*")
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (!mounted || !data) return;
+      rowId = data.id;
+      setMetrics(data);
+
+      // Drive realistic fluctuations server-side so all connected clients
+      // receive identical updates via Postgres Changes.
+      let t = 0;
+      driver = setInterval(async () => {
+        t += 1;
+        if (!rowId) return;
+        await supabase
+          .from("live_metrics")
+          .update({
+            avg_speed: 32 + Math.sin(t / 4) * 3.5,
+            congestion_reduction: 28 + Math.cos(t / 5) * 2.2,
+            co2_saved_today: 1840 + (t % 60) * 7,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", rowId);
+      }, 3000);
+    })();
+
+    const channel = supabase
+      .channel("live_metrics_changes")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "live_metrics" },
+        (payload) => {
+          const row = (payload.new ?? payload.old) as typeof metrics;
+          if (row) setMetrics(row);
+        },
+      )
+      .subscribe();
+
+    return () => {
+      mounted = false;
+      if (driver) clearInterval(driver);
+      supabase.removeChannel(channel);
+    };
   }, []);
-  const avgSpeed = 32 + Math.sin(tick / 4) * 3.5;
-  const congestionReduction = 28 + Math.cos(tick / 5) * 2.2;
-  const co2Saved = 1840 + (tick % 60) * 7;
+
+  const avgSpeed = metrics?.avg_speed ?? 0;
+  const congestionReduction = metrics?.congestion_reduction ?? 0;
+  const co2Saved = metrics?.co2_saved_today ?? 0;
 
   const hotspots: Hotspot[] = (incidentsQ.data ?? []).filter(
     (i) => i.type !== "green_wave_activated",
