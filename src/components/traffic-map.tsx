@@ -1,0 +1,87 @@
+import { useEffect, useState } from "react";
+import { MapContainer, TileLayer, CircleMarker, Tooltip, Polyline } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
+import { severityColor } from "@/components/severity-badge";
+
+export type Hotspot = {
+  id: string;
+  lat: number;
+  lng: number;
+  location: string;
+  severity: string;
+  type: string;
+};
+
+type Props = {
+  hotspots: Hotspot[];
+  greenWavePath?: [number, number][] | null;
+  center?: [number, number];
+  zoom?: number;
+  className?: string;
+};
+
+export function TrafficMap({
+  hotspots,
+  greenWavePath = null,
+  center = [12.9716, 77.5946],
+  zoom = 11,
+  className,
+}: Props) {
+  // react-leaflet needs window — mount only on client
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return <div className={className} style={{ background: "oklch(0.10 0.015 250)" }} />;
+
+  return (
+    <div className={className}>
+      <MapContainer
+        center={center}
+        zoom={zoom}
+        scrollWheelZoom
+        style={{ height: "100%", width: "100%" }}
+        zoomControl
+      >
+        <TileLayer
+          attribution='&copy; OpenStreetMap, &copy; CARTO'
+          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+        />
+        {hotspots.map((h) => {
+          const color = severityColor(h.severity);
+          return (
+            <CircleMarker
+              key={h.id}
+              center={[h.lat, h.lng]}
+              radius={9}
+              pathOptions={{
+                color,
+                fillColor: color,
+                fillOpacity: 0.55,
+                weight: 2,
+              }}
+            >
+              <Tooltip direction="top" offset={[0, -8]} opacity={1}>
+                <div style={{ fontFamily: "JetBrains Mono, monospace", fontSize: 11 }}>
+                  <div style={{ fontWeight: 700 }}>{h.location}</div>
+                  <div style={{ opacity: 0.7, textTransform: "uppercase", letterSpacing: 1 }}>
+                    {h.type} · {h.severity}
+                  </div>
+                </div>
+              </Tooltip>
+            </CircleMarker>
+          );
+        })}
+        {greenWavePath && greenWavePath.length > 1 ? (
+          <Polyline
+            positions={greenWavePath}
+            pathOptions={{
+              color: "oklch(0.78 0.16 160)",
+              weight: 5,
+              opacity: 0.85,
+              dashArray: "6 8",
+            }}
+          />
+        ) : null}
+      </MapContainer>
+    </div>
+  );
+}
