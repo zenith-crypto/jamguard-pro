@@ -13,11 +13,13 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
+  Cell,
 } from "recharts";
 import { Leaf, Fuel, ThermometerSun } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { GlassPanel, PanelHeader } from "@/components/glass-panel";
 import { CountUp } from "@/components/count-up";
+import { useCorridor } from "@/hooks/use-corridor";
 
 export const Route = createFileRoute("/analytics")({
   head: () => ({
