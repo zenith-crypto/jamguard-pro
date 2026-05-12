@@ -9,6 +9,8 @@ import { SeverityBadge } from "@/components/severity-badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { TrafficMap } from "@/components/traffic-map";
+import { useCorridor } from "@/hooks/use-corridor";
+import { inBbox } from "@/lib/corridors";
 
 export const Route = createFileRoute("/incidents")({
   head: () => ({
