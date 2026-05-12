@@ -1,7 +1,15 @@
 import { useEffect, useState } from "react";
-import { MapContainer, TileLayer, CircleMarker, Tooltip, Polyline } from "react-leaflet";
+import { MapContainer, TileLayer, CircleMarker, Tooltip, Polyline, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { severityColor } from "@/components/severity-badge";
+
+function MapView({ center, zoom }: { center: [number, number]; zoom: number }) {
+  const map = useMap();
+  useEffect(() => {
+    map.flyTo(center, zoom, { duration: 0.8 });
+  }, [map, center[0], center[1], zoom]);
+  return null;
+}
 
 export type Hotspot = {
   id: string;
