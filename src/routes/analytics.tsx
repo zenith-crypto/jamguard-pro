@@ -43,6 +43,11 @@ const districts = [
 ];
 
 function AnalyticsPage() {
+  const { corridor } = useCorridor();
+  const inCorridor = (name: string) =>
+    corridor.id === "all" || corridor.districts.includes(name);
+  const districtData = districts.map((d) => ({ ...d, active: inCorridor(d.name) }));
+
   const { data } = useQuery({
     queryKey: ["env-metrics"],
     queryFn: async () => {
