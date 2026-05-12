@@ -148,7 +148,12 @@ function CommandDashboard() {
     <div className="absolute inset-0 grid-bg">
       {/* Map fills the container */}
       <div className="absolute inset-0">
-        <TrafficMap hotspots={hotspots} className="h-full w-full" />
+        <TrafficMap
+          hotspots={hotspots}
+          center={corridor.center}
+          zoom={corridor.zoom}
+          className="h-full w-full"
+        />
       </div>
 
       {/* KPI strip */}
