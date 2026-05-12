@@ -4,7 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
-  useRouterState,
+  
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -118,9 +118,6 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const path = useRouterState({ select: (s) => s.location.pathname });
-  // Don't show shell on any auth-style routes in the future; for now always show.
-  void path;
 
   return (
     <QueryClientProvider client={queryClient}>
