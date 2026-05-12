@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Cpu, Wifi, LogIn, LogOut, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { CorridorSelector } from "@/components/corridor-selector";
 
 export function TopBar() {
   const [now, setNow] = useState<Date | null>(null);
