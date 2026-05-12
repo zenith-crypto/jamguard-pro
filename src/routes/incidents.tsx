@@ -156,6 +156,8 @@ function IncidentsPage() {
             <TrafficMap
               hotspots={incidents.filter((i) => i.type !== "green_wave_activated")}
               greenWavePath={greenWavePath}
+              center={corridor.center}
+              zoom={corridor.zoom}
               className="h-full w-full"
             />
           </div>
