@@ -166,6 +166,27 @@
 .animate-pulse-soft { animation: pulse-soft 2.4s ease-in-out infinite; }
 .animate-ticker { animation: ticker 40s linear infinite; }
 
+/* Live AI detection pulse for map hotspots (applied to Leaflet SVG paths) */
+@keyframes detect-core {
+  0%, 100% { stroke-opacity: 1; fill-opacity: 0.65; stroke-width: 2; }
+  50%      { stroke-opacity: 0.85; fill-opacity: 0.95; stroke-width: 3.2; }
+}
+@keyframes detect-halo {
+  0%   { stroke-opacity: 0.9; fill-opacity: 0.4; transform: scale(0.55); }
+  100% { stroke-opacity: 0;   fill-opacity: 0;   transform: scale(2.6); }
+}
+.detect-core {
+  animation: detect-core 1.4s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px currentColor);
+}
+.detect-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: detect-halo 1.8s ease-out infinite;
+  pointer-events: none;
+}
+.detect-halo--slow { animation-duration: 2.6s; }
+
 /* Leaflet dark adjustments */
 .leaflet-container { background: oklch(0.10 0.015 250) !important; }
 .leaflet-control-attribution { background: oklch(0.18 0.02 250 / 0.6) !important; color: oklch(0.7 0.02 240) !important; }

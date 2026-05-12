@@ -47,6 +47,7 @@ export function TrafficMap({
         />
         {hotspots.map((h) => {
           const color = severityColor(h.severity);
+          const isHot = h.severity === "critical" || h.severity === "high";
           return (
             <CircleMarker
               key={h.id}
@@ -57,6 +58,7 @@ export function TrafficMap({
                 fillColor: color,
                 fillOpacity: 0.55,
                 weight: 2,
+                className: isHot ? "detect-core" : undefined,
               }}
             >
               <Tooltip direction="top" offset={[0, -8]} opacity={1}>
@@ -70,6 +72,28 @@ export function TrafficMap({
             </CircleMarker>
           );
         })}
+        {/* Expanding "AI detection" halos for high-severity hotspots */}
+        {hotspots
+          .filter((h) => h.severity === "critical" || h.severity === "high")
+          .map((h) => {
+            const color = severityColor(h.severity);
+            return (
+              <CircleMarker
+                key={`halo-${h.id}`}
+                center={[h.lat, h.lng]}
+                radius={11}
+                interactive={false}
+                pathOptions={{
+                  color,
+                  fillColor: color,
+                  fillOpacity: 0.25,
+                  weight: 1.5,
+                  className:
+                    h.severity === "critical" ? "detect-halo" : "detect-halo detect-halo--slow",
+                }}
+              />
+            );
+          })}
         {greenWavePath && greenWavePath.length > 1 ? (
           <Polyline
             positions={greenWavePath}
