@@ -32,12 +32,12 @@ export const Route = createFileRoute("/analytics")({
 type Metric = { id: string; co2_reduction: number; fuel_saved: number; date: string };
 
 const districts = [
-  { name: "Indiranagar", fuel: 482 },
-  { name: "Whitefield", fuel: 738 },
-  { name: "Koramangala", fuel: 612 },
-  { name: "Electronic City", fuel: 894 },
-  { name: "Hebbal", fuel: 540 },
-  { name: "Yeshwantpur", fuel: 401 },
+  { name: "Connaught Place", fuel: 482 },
+  { name: "Dwarka", fuel: 738 },
+  { name: "Saket", fuel: 612 },
+  { name: "Noida", fuel: 894 },
+  { name: "Rohini", fuel: 540 },
+  { name: "Karol Bagh", fuel: 401 },
 ];
 
 function AnalyticsPage() {
