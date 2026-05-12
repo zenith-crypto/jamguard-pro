@@ -9,6 +9,8 @@ import { GlassPanel, PanelHeader } from "@/components/glass-panel";
 import { CountUp } from "@/components/count-up";
 import { SeverityBadge } from "@/components/severity-badge";
 import { useAuth } from "@/hooks/use-auth";
+import { useCorridor } from "@/hooks/use-corridor";
+import { inBbox } from "@/lib/corridors";
 import { updateLiveMetrics } from "@/lib/live-metrics.functions";
 
 export const Route = createFileRoute("/")({
