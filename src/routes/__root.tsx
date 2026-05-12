@@ -13,6 +13,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AppSidebar } from "@/components/app-sidebar";
 import { TopBar } from "@/components/top-bar";
 import { AuthProvider } from "@/hooks/use-auth";
+import { CorridorProvider } from "@/hooks/use-corridor";
 
 import appCss from "../styles.css?url";
 
