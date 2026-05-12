@@ -28,9 +28,10 @@ export function TopBar() {
   return (
     <header className="relative z-30 flex h-12 items-center gap-3 border-b border-[var(--glass-border)] bg-[oklch(0.14_0.02_250/0.7)] backdrop-blur-xl px-3">
       <SidebarTrigger className="text-primary hover:bg-primary/10" />
-      <div className="font-display text-[11px] uppercase tracking-[0.3em] text-muted-foreground">
+      <div className="hidden font-display text-[11px] uppercase tracking-[0.3em] text-muted-foreground md:block">
         Sector · Delhi NCR Metro Grid
       </div>
+      <CorridorSelector className="ml-1" />
       <div className="ml-auto flex items-center gap-3 font-display text-[11px]">
         <div className="hidden items-center gap-1.5 text-muted-foreground sm:flex">
           <Wifi className="h-3.5 w-3.5 text-primary" />
