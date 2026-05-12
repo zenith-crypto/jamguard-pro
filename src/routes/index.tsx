@@ -1,12 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { Gauge, TrendingDown, Leaf, Radar, Clock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { TrafficMap, type Hotspot } from "@/components/traffic-map";
 import { GlassPanel, PanelHeader } from "@/components/glass-panel";
 import { CountUp } from "@/components/count-up";
 import { SeverityBadge } from "@/components/severity-badge";
+import { useAuth } from "@/hooks/use-auth";
+import { updateLiveMetrics } from "@/lib/live-metrics.functions";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -64,7 +67,12 @@ function CommandDashboard() {
     },
   });
 
-  // Live KPIs sourced from `live_metrics` table with Realtime subscription
+  // Live KPIs sourced from `live_metrics` table with Realtime subscription.
+  // Writes are admin-only (see RLS); the heartbeat that drives demo updates
+  // is gated on the current user's admin role and routed through a
+  // server function that re-validates the role server-side.
+  const { isAdmin } = useAuth();
+  const tickFn = useServerFn(updateLiveMetrics);
   const [metrics, setMetrics] = useState<{
     id: string;
     avg_speed: number;
@@ -88,21 +96,21 @@ function CommandDashboard() {
       rowId = data.id;
       setMetrics(data);
 
-      // Drive realistic fluctuations server-side so all connected clients
-      // receive identical updates via Postgres Changes.
+      if (!isAdmin) return; // Only admins drive updates
       let t = 0;
-      driver = setInterval(async () => {
+      driver = setInterval(() => {
         t += 1;
         if (!rowId) return;
-        await supabase
-          .from("live_metrics")
-          .update({
+        tickFn({
+          data: {
+            id: rowId,
             avg_speed: 32 + Math.sin(t / 4) * 3.5,
             congestion_reduction: 28 + Math.cos(t / 5) * 2.2,
             co2_saved_today: 1840 + (t % 60) * 7,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", rowId);
+          },
+        }).catch(() => {
+          /* swallow — non-admins or transient failures shouldn't break the UI */
+        });
       }, 3000);
     })();
 
@@ -123,7 +131,7 @@ function CommandDashboard() {
       if (driver) clearInterval(driver);
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [isAdmin, tickFn]);
 
   const avgSpeed = metrics?.avg_speed ?? 0;
   const congestionReduction = metrics?.congestion_reduction ?? 0;
