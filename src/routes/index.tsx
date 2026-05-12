@@ -187,9 +187,11 @@ function CommandDashboard() {
             right={<Radar className="h-4 w-4 text-primary animate-pulse-soft" />}
           />
           <div className="flex-1 space-y-2 overflow-y-auto p-3">
-            {(predictionsQ.data ?? []).map((p) => (
-              <ForecastCard key={p.id} p={p} />
-            ))}
+            {(predictionsQ.data ?? [])
+              .filter((p) => inBbox(p.lat, p.lng, corridor))
+              .map((p) => (
+                <ForecastCard key={p.id} p={p} />
+              ))}
             {predictionsQ.isLoading && (
               <div className="font-display text-[11px] text-muted-foreground">Loading…</div>
             )}
