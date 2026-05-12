@@ -139,9 +139,10 @@ function CommandDashboard() {
   const congestionReduction = metrics?.congestion_reduction ?? 0;
   const co2Saved = metrics?.co2_saved_today ?? 0;
 
-  const hotspots: Hotspot[] = (incidentsQ.data ?? []).filter(
-    (i) => i.type !== "green_wave_activated",
-  );
+  const { corridor } = useCorridor();
+  const hotspots: Hotspot[] = (incidentsQ.data ?? [])
+    .filter((i) => i.type !== "green_wave_activated")
+    .filter((i) => inBbox(i.lat, i.lng, corridor));
 
   return (
     <div className="absolute inset-0 grid-bg">
