@@ -1,0 +1,2 @@
+delete from public.traffic_incidents where lat between 12.7 and 13.1 and lng between 77.4 and 77.8;
+delete from public.congestion_predictions where lat between 12.7 and 13.1 and lng between 77.4 and 77.8;

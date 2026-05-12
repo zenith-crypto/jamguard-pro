@@ -40,7 +40,7 @@ const scenarios = [
   { value: "accident", label: "Major Accident", icon: SirenIcon, factor: 1.85 },
   { value: "event", label: "Stadium Event Crowd", icon: Users, factor: 1.55 },
 ];
-const zones = ["Outer Ring Road", "MG Road Corridor", "Whitefield", "Electronic City", "Hebbal Belt"];
+const zones = ["Ring Road", "NH-48 Corridor", "Dwarka Expressway", "Noida Expressway", "Outer Ring Road"];
 
 type SimResult = {
   series: { t: string; baseline: number; predicted: number }[];

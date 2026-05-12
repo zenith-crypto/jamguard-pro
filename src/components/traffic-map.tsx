@@ -23,7 +23,7 @@ type Props = {
 export function TrafficMap({
   hotspots,
   greenWavePath = null,
-  center = [12.9716, 77.5946],
+  center = [28.6139, 77.209],
   zoom = 11,
   className,
 }: Props) {

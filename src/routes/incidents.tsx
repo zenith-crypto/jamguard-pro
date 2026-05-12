@@ -56,19 +56,19 @@ function IncidentsPage() {
 
   async function activateGreenWave() {
     const path: [number, number][] = [
-      [12.9716, 77.5946],
-      [12.9810, 77.6100],
-      [12.9920, 77.6280],
-      [13.0030, 77.6450],
-      [13.0150, 77.6600],
+      [28.6328, 77.2197], // Connaught Place
+      [28.6289, 77.2410], // ITO
+      [28.6127, 77.2773], // Akshardham
+      [28.6089, 77.2952], // Mayur Vihar
+      [28.6050, 77.3100],
     ];
     setGreenWaveActive(true);
     setGreenWavePath(path);
 
     const { error } = await supabase.from("traffic_incidents").insert({
-      location: "MG Road → Indiranagar Corridor",
-      lat: 12.9810,
-      lng: 77.6100,
+      location: "Connaught Place → Akshardham Corridor",
+      lat: 28.6289,
+      lng: 77.2410,
       type: "green_wave_activated",
       severity: "high",
     });
@@ -78,7 +78,7 @@ function IncidentsPage() {
       return;
     }
     toast.success("EMERGENCY GREEN WAVE ENGAGED", {
-      description: "Signal corridor cleared · MG Road → Indiranagar · ETA gain 2m 40s",
+      description: "Signal corridor cleared · CP → Akshardham · ETA gain 2m 40s",
     });
     setTimeout(() => {
       setGreenWaveActive(false);

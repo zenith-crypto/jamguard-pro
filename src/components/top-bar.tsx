@@ -28,7 +28,7 @@ export function TopBar() {
     <header className="relative z-30 flex h-12 items-center gap-3 border-b border-[var(--glass-border)] bg-[oklch(0.14_0.02_250/0.7)] backdrop-blur-xl px-3">
       <SidebarTrigger className="text-primary hover:bg-primary/10" />
       <div className="font-display text-[11px] uppercase tracking-[0.3em] text-muted-foreground">
-        Sector · Bengaluru Metro Grid
+        Sector · Delhi NCR Metro Grid
       </div>
       <div className="ml-auto flex items-center gap-3 font-display text-[11px]">
         <div className="hidden items-center gap-1.5 text-muted-foreground sm:flex">
