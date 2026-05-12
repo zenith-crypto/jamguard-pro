@@ -9,6 +9,8 @@ import { SeverityBadge } from "@/components/severity-badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { TrafficMap } from "@/components/traffic-map";
+import { useCorridor } from "@/hooks/use-corridor";
+import { inBbox } from "@/lib/corridors";
 
 export const Route = createFileRoute("/incidents")({
   head: () => ({
@@ -48,7 +50,9 @@ function IncidentsPage() {
     refetchInterval: 10000,
   });
 
-  const incidents = incidentsQ.data ?? [];
+  const { corridor } = useCorridor();
+  const allIncidents = incidentsQ.data ?? [];
+  const incidents = allIncidents.filter((i) => inBbox(i.lat, i.lng, corridor));
   const hazards = incidents.filter(
     (i) => !["suspicious_driving", "green_wave_activated"].includes(i.type),
   );
@@ -152,6 +156,8 @@ function IncidentsPage() {
             <TrafficMap
               hotspots={incidents.filter((i) => i.type !== "green_wave_activated")}
               greenWavePath={greenWavePath}
+              center={corridor.center}
+              zoom={corridor.zoom}
               className="h-full w-full"
             />
           </div>

@@ -13,11 +13,13 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
+  Cell,
 } from "recharts";
 import { Leaf, Fuel, ThermometerSun } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { GlassPanel, PanelHeader } from "@/components/glass-panel";
 import { CountUp } from "@/components/count-up";
+import { useCorridor } from "@/hooks/use-corridor";
 
 export const Route = createFileRoute("/analytics")({
   head: () => ({
@@ -41,6 +43,11 @@ const districts = [
 ];
 
 function AnalyticsPage() {
+  const { corridor } = useCorridor();
+  const inCorridor = (name: string) =>
+    corridor.id === "all" || corridor.districts.includes(name);
+  const districtData = districts.map((d) => ({ ...d, active: inCorridor(d.name) }));
+
   const { data } = useQuery({
     queryKey: ["env-metrics"],
     queryFn: async () => {
@@ -108,15 +115,26 @@ function AnalyticsPage() {
         </GlassPanel>
 
         <GlassPanel strong className="overflow-hidden">
-          <PanelHeader title="Fuel Waste by District" caption="liters · last 24h" accent="amber" />
+          <PanelHeader
+            title="Fuel Waste by District"
+            caption={corridor.id === "all" ? "liters · last 24h" : `liters · ${corridor.short}`}
+            accent="amber"
+          />
           <div className="h-[280px] p-3">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={districts}>
+              <BarChart data={districtData}>
                 <CartesianGrid strokeDasharray="3 6" stroke="oklch(0.82 0.16 200 / 0.1)" />
                 <XAxis dataKey="name" stroke="oklch(0.7 0.03 240)" tick={{ fontFamily: "JetBrains Mono", fontSize: 10 }} />
                 <YAxis stroke="oklch(0.7 0.03 240)" tick={{ fontFamily: "JetBrains Mono", fontSize: 11 }} />
                 <Tooltip contentStyle={tooltipStyle} />
-                <Bar dataKey="fuel" fill="oklch(0.82 0.18 75)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="fuel" radius={[4, 4, 0, 0]}>
+                  {districtData.map((d) => (
+                    <Cell
+                      key={d.name}
+                      fill={d.active ? "oklch(0.82 0.18 75)" : "oklch(0.82 0.18 75 / 0.18)"}
+                    />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>

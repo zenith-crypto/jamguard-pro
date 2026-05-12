@@ -9,6 +9,8 @@ import { GlassPanel, PanelHeader } from "@/components/glass-panel";
 import { CountUp } from "@/components/count-up";
 import { SeverityBadge } from "@/components/severity-badge";
 import { useAuth } from "@/hooks/use-auth";
+import { useCorridor } from "@/hooks/use-corridor";
+import { inBbox } from "@/lib/corridors";
 import { updateLiveMetrics } from "@/lib/live-metrics.functions";
 
 export const Route = createFileRoute("/")({
@@ -137,15 +139,21 @@ function CommandDashboard() {
   const congestionReduction = metrics?.congestion_reduction ?? 0;
   const co2Saved = metrics?.co2_saved_today ?? 0;
 
-  const hotspots: Hotspot[] = (incidentsQ.data ?? []).filter(
-    (i) => i.type !== "green_wave_activated",
-  );
+  const { corridor } = useCorridor();
+  const hotspots: Hotspot[] = (incidentsQ.data ?? [])
+    .filter((i) => i.type !== "green_wave_activated")
+    .filter((i) => inBbox(i.lat, i.lng, corridor));
 
   return (
     <div className="absolute inset-0 grid-bg">
       {/* Map fills the container */}
       <div className="absolute inset-0">
-        <TrafficMap hotspots={hotspots} className="h-full w-full" />
+        <TrafficMap
+          hotspots={hotspots}
+          center={corridor.center}
+          zoom={corridor.zoom}
+          className="h-full w-full"
+        />
       </div>
 
       {/* KPI strip */}
@@ -179,9 +187,11 @@ function CommandDashboard() {
             right={<Radar className="h-4 w-4 text-primary animate-pulse-soft" />}
           />
           <div className="flex-1 space-y-2 overflow-y-auto p-3">
-            {(predictionsQ.data ?? []).map((p) => (
-              <ForecastCard key={p.id} p={p} />
-            ))}
+            {(predictionsQ.data ?? [])
+              .filter((p) => inBbox(p.lat, p.lng, corridor))
+              .map((p) => (
+                <ForecastCard key={p.id} p={p} />
+              ))}
             {predictionsQ.isLoading && (
               <div className="font-display text-[11px] text-muted-foreground">Loading…</div>
             )}
