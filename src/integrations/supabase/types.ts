@@ -65,6 +65,30 @@ export type Database = {
         }
         Relationships: []
       }
+      live_metrics: {
+        Row: {
+          avg_speed: number
+          co2_saved_today: number
+          congestion_reduction: number
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          avg_speed?: number
+          co2_saved_today?: number
+          congestion_reduction?: number
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          avg_speed?: number
+          co2_saved_today?: number
+          congestion_reduction?: number
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       traffic_incidents: {
         Row: {
           id: string
