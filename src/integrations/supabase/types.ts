@@ -14,7 +14,87 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      congestion_predictions: {
+        Row: {
+          created_at: string
+          id: string
+          lat: number
+          lng: number
+          probability: number
+          road_segment: string
+          timeframe: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          lat: number
+          lng: number
+          probability: number
+          road_segment: string
+          timeframe: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          lat?: number
+          lng?: number
+          probability?: number
+          road_segment?: string
+          timeframe?: string
+        }
+        Relationships: []
+      }
+      environmental_metrics: {
+        Row: {
+          co2_reduction: number
+          date: string
+          fuel_saved: number
+          id: string
+        }
+        Insert: {
+          co2_reduction: number
+          date?: string
+          fuel_saved: number
+          id?: string
+        }
+        Update: {
+          co2_reduction?: number
+          date?: string
+          fuel_saved?: number
+          id?: string
+        }
+        Relationships: []
+      }
+      traffic_incidents: {
+        Row: {
+          id: string
+          lat: number
+          lng: number
+          location: string
+          severity: string
+          timestamp: string
+          type: string
+        }
+        Insert: {
+          id?: string
+          lat: number
+          lng: number
+          location: string
+          severity?: string
+          timestamp?: string
+          type: string
+        }
+        Update: {
+          id?: string
+          lat?: number
+          lng?: number
+          location?: string
+          severity?: string
+          timestamp?: string
+          type?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
