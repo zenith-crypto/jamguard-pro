@@ -12,6 +12,7 @@ import { SidebarProvider } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { AppSidebar } from "@/components/app-sidebar";
 import { TopBar } from "@/components/top-bar";
+import { AuthProvider } from "@/hooks/use-auth";
 
 import appCss from "../styles.css?url";
 
@@ -121,18 +122,20 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <SidebarProvider defaultOpen>
-        <div className="flex min-h-screen w-full bg-background text-foreground">
-          <AppSidebar />
-          <div className="flex min-h-screen flex-1 flex-col">
-            <TopBar />
-            <main className="relative flex-1 overflow-hidden">
-              <Outlet />
-            </main>
+      <AuthProvider>
+        <SidebarProvider defaultOpen>
+          <div className="flex min-h-screen w-full bg-background text-foreground">
+            <AppSidebar />
+            <div className="flex min-h-screen flex-1 flex-col">
+              <TopBar />
+              <main className="relative flex-1 overflow-hidden">
+                <Outlet />
+              </main>
+            </div>
           </div>
-        </div>
-        <Toaster richColors position="top-right" theme="dark" />
-      </SidebarProvider>
+          <Toaster richColors position="top-right" theme="dark" />
+        </SidebarProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
