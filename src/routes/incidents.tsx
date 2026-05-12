@@ -50,7 +50,9 @@ function IncidentsPage() {
     refetchInterval: 10000,
   });
 
-  const incidents = incidentsQ.data ?? [];
+  const { corridor } = useCorridor();
+  const allIncidents = incidentsQ.data ?? [];
+  const incidents = allIncidents.filter((i) => inBbox(i.lat, i.lng, corridor));
   const hazards = incidents.filter(
     (i) => !["suspicious_driving", "green_wave_activated"].includes(i.type),
   );
