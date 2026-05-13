@@ -142,6 +142,7 @@ function CommandDashboard() {
   const co2Saved = metrics?.co2_saved_today ?? 0;
 
   const { corridor } = useCorridor();
+  const { activeWave } = useGreenWave();
   const hotspots: Hotspot[] = (incidentsQ.data ?? [])
     .filter((i) => i.type !== "green_wave_activated")
     .filter((i) => inBbox(i.lat, i.lng, corridor));
@@ -152,6 +153,7 @@ function CommandDashboard() {
       <div className="absolute inset-0">
         <TrafficMap
           hotspots={hotspots}
+          emergencyPath={activeWave?.path ?? null}
           center={corridor.center}
           zoom={corridor.zoom}
           bbox={corridor.id === "all" ? null : corridor.bbox}
