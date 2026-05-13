@@ -4,6 +4,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Cpu, Wifi, LogIn, LogOut, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { CorridorSelector } from "@/components/corridor-selector";
+import { EmergencyMode } from "@/components/emergency-mode";
 
 export function TopBar() {
   const [now, setNow] = useState<Date | null>(null);
@@ -32,6 +33,7 @@ export function TopBar() {
         Sector · Delhi NCR Metro Grid
       </div>
       <CorridorSelector className="ml-1" />
+      <EmergencyMode />
       <div className="ml-auto flex items-center gap-3 font-display text-[11px]">
         <div className="hidden items-center gap-1.5 text-muted-foreground sm:flex">
           <Wifi className="h-3.5 w-3.5 text-primary" />

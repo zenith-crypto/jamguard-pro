@@ -42,6 +42,7 @@ export type Hotspot = {
 type Props = {
   hotspots: Hotspot[];
   greenWavePath?: [number, number][] | null;
+  emergencyPath?: [number, number][] | null;
   center?: [number, number];
   zoom?: number;
   bbox?: [number, number, number, number] | null;
@@ -51,6 +52,7 @@ type Props = {
 export function TrafficMap({
   hotspots,
   greenWavePath = null,
+  emergencyPath = null,
   center = [28.6139, 77.209],
   zoom = 11,
   bbox = null,
@@ -134,6 +136,44 @@ export function TrafficMap({
               dashArray: "6 8",
             }}
           />
+        ) : null}
+        {emergencyPath && emergencyPath.length > 1 ? (
+          <>
+            {/* Outer glow */}
+            <Polyline
+              positions={emergencyPath}
+              interactive={false}
+              pathOptions={{
+                color: "oklch(0.82 0.16 200)",
+                weight: 14,
+                opacity: 0.25,
+                lineCap: "round",
+              }}
+            />
+            {/* Bright cyan core */}
+            <Polyline
+              positions={emergencyPath}
+              pathOptions={{
+                color: "oklch(0.92 0.18 200)",
+                weight: 5,
+                opacity: 1,
+                lineCap: "round",
+                className: "emergency-route",
+              }}
+            />
+            {/* Destination marker */}
+            <CircleMarker
+              center={emergencyPath[emergencyPath.length - 1]}
+              radius={10}
+              pathOptions={{
+                color: "oklch(0.92 0.18 200)",
+                fillColor: "oklch(0.92 0.18 200)",
+                fillOpacity: 0.9,
+                weight: 3,
+                className: "detect-core",
+              }}
+            />
+          </>
         ) : null}
       </MapContainer>
     </div>
