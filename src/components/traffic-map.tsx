@@ -3,11 +3,30 @@ import { MapContainer, TileLayer, CircleMarker, Tooltip, Polyline, useMap } from
 import "leaflet/dist/leaflet.css";
 import { severityColor } from "@/components/severity-badge";
 
-function MapView({ center, zoom }: { center: [number, number]; zoom: number }) {
+function MapView({
+  center,
+  zoom,
+  bbox,
+}: {
+  center: [number, number];
+  zoom: number;
+  bbox?: [number, number, number, number] | null;
+}) {
   const map = useMap();
   useEffect(() => {
-    map.flyTo(center, zoom, { duration: 0.8 });
-  }, [map, center[0], center[1], zoom]);
+    if (bbox) {
+      const [minLat, maxLat, minLng, maxLng] = bbox;
+      map.flyToBounds(
+        [
+          [minLat, minLng],
+          [maxLat, maxLng],
+        ],
+        { duration: 0.8, padding: [40, 40], maxZoom: 14 },
+      );
+    } else {
+      map.flyTo(center, zoom, { duration: 0.8 });
+    }
+  }, [map, center[0], center[1], zoom, bbox?.[0], bbox?.[1], bbox?.[2], bbox?.[3]]);
   return null;
 }
 
@@ -25,6 +44,7 @@ type Props = {
   greenWavePath?: [number, number][] | null;
   center?: [number, number];
   zoom?: number;
+  bbox?: [number, number, number, number] | null;
   className?: string;
 };
 
@@ -33,6 +53,7 @@ export function TrafficMap({
   greenWavePath = null,
   center = [28.6139, 77.209],
   zoom = 11,
+  bbox = null,
   className,
 }: Props) {
   // react-leaflet needs window — mount only on client
@@ -53,7 +74,7 @@ export function TrafficMap({
           attribution='&copy; OpenStreetMap, &copy; CARTO'
           url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
         />
-        <MapView center={center} zoom={zoom} />
+        <MapView center={center} zoom={zoom} bbox={bbox} />
         {hotspots.map((h) => {
           const color = severityColor(h.severity);
           const isHot = h.severity === "critical" || h.severity === "high";

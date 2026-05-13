@@ -158,6 +158,7 @@ function IncidentsPage() {
               greenWavePath={greenWavePath}
               center={corridor.center}
               zoom={corridor.zoom}
+              bbox={corridor.id === "all" ? null : corridor.bbox}
               className="h-full w-full"
             />
           </div>
