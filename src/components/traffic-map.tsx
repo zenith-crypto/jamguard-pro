@@ -74,7 +74,7 @@ export function TrafficMap({
           attribution='&copy; OpenStreetMap, &copy; CARTO'
           url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
         />
-        <MapView center={center} zoom={zoom} />
+        <MapView center={center} zoom={zoom} bbox={bbox} />
         {hotspots.map((h) => {
           const color = severityColor(h.severity);
           const isHot = h.severity === "critical" || h.severity === "high";
