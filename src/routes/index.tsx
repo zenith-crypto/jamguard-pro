@@ -245,29 +245,3 @@ function Kpi({
     </div>
   );
 }
-
-function ForecastCard({ p }: { p: Prediction }) {
-  const pct = Math.round(p.probability * 100);
-  const sev =
-    p.probability >= 0.85 ? "critical" : p.probability >= 0.7 ? "high" : p.probability >= 0.55 ? "medium" : "low";
-  return (
-    <div className="rounded-md border border-[var(--glass-border)] bg-[oklch(0.18_0.025_250/0.7)] p-3">
-      <div className="flex items-start justify-between gap-2">
-        <div className="font-display text-[12px] leading-tight text-foreground">
-          {p.road_segment}
-        </div>
-        <SeverityBadge severity={sev} />
-      </div>
-      <div className="mt-2 flex items-center justify-between font-display text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-        <span>{p.timeframe}</span>
-        <span className="text-primary">{pct}%</span>
-      </div>
-      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-background/60">
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all duration-700"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-    </div>
-  );
-}
