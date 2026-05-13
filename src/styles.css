@@ -210,6 +210,9 @@
 .stgnn-node {
   filter: drop-shadow(0 0 4px oklch(0.82 0.16 200 / 0.5));
 }
+.stgnn-horizon-glow {
+  filter: drop-shadow(0 0 9px oklch(0.78 0.14 65 / 0.55));
+}
 
 /* Custom range slider for the forecast time slider */
 .stgnn-slider {

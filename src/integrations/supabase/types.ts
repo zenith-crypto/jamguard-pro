@@ -131,6 +131,78 @@ export type Database = {
         }
         Relationships: []
       }
+      node_edges: {
+        Row: {
+          id: string
+          edge_id: string
+          from_node: string
+          to_node: string
+          road_name: string | null
+          lat_start: number
+          lng_start: number
+          lat_end: number
+          lng_end: number
+          metadata: Json
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          edge_id: string
+          from_node: string
+          to_node: string
+          road_name?: string | null
+          lat_start: number
+          lng_start: number
+          lat_end: number
+          lng_end: number
+          metadata?: Json
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          edge_id?: string
+          from_node?: string
+          to_node?: string
+          road_name?: string | null
+          lat_start?: number
+          lng_start?: number
+          lat_end?: number
+          lng_end?: number
+          metadata?: Json
+          created_at?: string
+        }
+        Relationships: []
+      }
+      signal_states: {
+        Row: {
+          id: string
+          intersection_id: string
+          green_light_duration_sec: number
+          vehicle_throughput_per_min: number
+          rl_efficiency_score: number
+          agent_stack: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          intersection_id: string
+          green_light_duration_sec: number
+          vehicle_throughput_per_min: number
+          rl_efficiency_score: number
+          agent_stack?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          intersection_id?: string
+          green_light_duration_sec?: number
+          vehicle_throughput_per_min?: number
+          rl_efficiency_score?: number
+          agent_stack?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       traffic_predictions: {
         Row: {
           id: string

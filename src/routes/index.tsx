@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Gauge, TrendingDown, Leaf, Clock, Brain } from "lucide-react";
@@ -9,11 +9,21 @@ import { GlassPanel, PanelHeader } from "@/components/glass-panel";
 import { CountUp } from "@/components/count-up";
 import { SeverityBadge } from "@/components/severity-badge";
 import { PredictiveTimeline } from "@/components/predictive-timeline";
+import { ForecastSidebar } from "@/components/forecast-sidebar";
+import { IntersectionGrid } from "@/components/intersection-grid";
+import { STGNNGraphOverlay } from "@/components/stgnn-graph";
+import type { TrafficPrediction } from "@/lib/traffic-prediction";
 import {
-  STGNNGraphOverlay,
-  ForecastTimeSlider,
-  type TrafficPrediction,
-} from "@/components/stgnn-graph";
+  dedupeEdgesByRoad,
+  predictTrafficFlow,
+  type ForecastHorizonMinutes,
+} from "@/lib/predict-traffic-flow";
+import {
+  MOCK_NODE_EDGES,
+  MOCK_SIGNAL_STATES,
+  mockNodeEdgesToPredictions,
+  type SignalStateRow,
+} from "@/lib/genai-stack-mock";
 import { useAuth } from "@/hooks/use-auth";
 import { useCorridor } from "@/hooks/use-corridor";
 import { inBbox } from "@/lib/corridors";
@@ -89,7 +99,31 @@ function CommandDashboard() {
     },
   });
 
-  const [forecastStep, setForecastStep] = useState(0);
+  const signalsQ = useQuery({
+    queryKey: ["signal_states"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("signal_states")
+        .select("*")
+        .order("intersection_id");
+      if (error) return MOCK_SIGNAL_STATES as SignalStateRow[];
+      return (data?.length ? data : MOCK_SIGNAL_STATES) as SignalStateRow[];
+    },
+  });
+
+  const [forecastHorizon, setForecastHorizon] = useState<ForecastHorizonMinutes>(15);
+
+  const stgnnPredictions = stgnnQ.data ?? [];
+
+  const baseForecastEdges = useMemo(() => {
+    if (stgnnPredictions.length > 0) return dedupeEdgesByRoad(stgnnPredictions);
+    return mockNodeEdgesToPredictions(MOCK_NODE_EDGES);
+  }, [stgnnPredictions]);
+
+  const forecastLayer = useMemo(
+    () => predictTrafficFlow(forecastHorizon, baseForecastEdges),
+    [forecastHorizon, baseForecastEdges],
+  );
 
   // Live KPIs sourced from `live_metrics` table with Realtime subscription.
   const { isAdmin } = useAuth();
@@ -162,8 +196,6 @@ function CommandDashboard() {
     .filter((i) => i.type !== "green_wave_activated")
     .filter((i) => inBbox(i.lat, i.lng, corridor));
 
-  const stgnnPredictions = stgnnQ.data ?? [];
-
   return (
     <div className="absolute inset-0 grid-bg">
       {/* Map fills the container */}
@@ -176,14 +208,13 @@ function CommandDashboard() {
           bbox={corridor.id === "all" ? null : corridor.bbox}
           className="h-full w-full"
         >
-          {/* ST-GNN spatiotemporal graph overlay — rendered inside the Leaflet map */}
-          {stgnnPredictions.length > 0 && (
+          {/* ST-GNN overlay — mock predictTrafficFlow + horizon tint */}
+          {forecastLayer.length > 0 ? (
             <STGNNGraphOverlay
-              predictions={stgnnPredictions}
-              sliderStep={forecastStep}
-              onSliderChange={setForecastStep}
+              predictions={forecastLayer}
+              forecastHorizonMinutes={forecastHorizon}
             />
-          )}
+          ) : null}
         </TrafficMap>
       </div>
 
@@ -220,15 +251,26 @@ function CommandDashboard() {
         </div>
       </div>
 
-      {/* Right rail: predictive timeline — pushed up to avoid the time slider */}
-      <div className="pointer-events-auto absolute right-3 top-28 bottom-28 z-20 hidden w-[340px] lg:block">
-        <PredictiveTimeline
-          predictions={(predictionsQ.data ?? []).filter((p) => inBbox(p.lat, p.lng, corridor))}
+      {/* Left rail: proactive forecast (ST-GNN mock + horizon slider) */}
+      <div className="pointer-events-auto absolute left-3 top-28 bottom-28 z-20 hidden w-[min(320px,94vw)] lg:block">
+        <ForecastSidebar
+          value={forecastHorizon}
+          onChange={setForecastHorizon}
+          loading={stgnnQ.isLoading}
+          className="max-h-full overflow-y-auto"
         />
       </div>
 
-      {/* Bottom mini-feed — sits above the slider */}
-      <div className="pointer-events-auto absolute inset-x-3 bottom-28 z-20 lg:right-[360px]">
+      {/* Right rail: timeline + adaptive signals */}
+      <div className="pointer-events-auto absolute right-3 top-28 bottom-28 z-20 hidden w-[340px] flex-col gap-3 overflow-y-auto lg:flex">
+        <PredictiveTimeline
+          predictions={(predictionsQ.data ?? []).filter((p) => inBbox(p.lat, p.lng, corridor))}
+        />
+        <IntersectionGrid initial={signalsQ.data && signalsQ.data.length >= 4 ? signalsQ.data : undefined} />
+      </div>
+
+      {/* Bottom mini-feed */}
+      <div className="pointer-events-auto absolute inset-x-3 bottom-28 z-20 lg:left-[360px] lg:right-[360px]">
         <GlassPanel strong className="overflow-hidden">
           <PanelHeader title="Live Incident Feed" caption="last 3 events" />
           <div className="grid gap-px bg-[var(--glass-border)] sm:grid-cols-3">
@@ -248,13 +290,6 @@ function CommandDashboard() {
           </div>
         </GlassPanel>
       </div>
-
-      {/* Forecast Time Slider — docked at the bottom of the map */}
-      <ForecastTimeSlider
-        step={forecastStep}
-        onChange={setForecastStep}
-        loading={stgnnQ.isLoading}
-      />
     </div>
   );
 }
