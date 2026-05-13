@@ -187,6 +187,16 @@
 }
 .detect-halo--slow { animation-duration: 2.6s; }
 
+/* Emergency green-wave route — flowing cyan dashes */
+@keyframes emergency-flow {
+  to { stroke-dashoffset: -32; }
+}
+.emergency-route {
+  stroke-dasharray: 10 8;
+  animation: emergency-flow 1s linear infinite;
+  filter: drop-shadow(0 0 8px var(--cyber-cyan));
+}
+
 /* Leaflet dark adjustments */
 .leaflet-container { background: oklch(0.10 0.015 250) !important; }
 .leaflet-control-attribution { background: oklch(0.18 0.02 250 / 0.6) !important; color: oklch(0.7 0.02 240) !important; }

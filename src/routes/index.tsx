@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useCorridor } from "@/hooks/use-corridor";
 import { inBbox } from "@/lib/corridors";
 import { updateLiveMetrics } from "@/lib/live-metrics.functions";
+import { useGreenWave } from "@/hooks/use-green-wave";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -141,6 +142,7 @@ function CommandDashboard() {
   const co2Saved = metrics?.co2_saved_today ?? 0;
 
   const { corridor } = useCorridor();
+  const { activeWave } = useGreenWave();
   const hotspots: Hotspot[] = (incidentsQ.data ?? [])
     .filter((i) => i.type !== "green_wave_activated")
     .filter((i) => inBbox(i.lat, i.lng, corridor));
@@ -151,6 +153,7 @@ function CommandDashboard() {
       <div className="absolute inset-0">
         <TrafficMap
           hotspots={hotspots}
+          emergencyPath={activeWave?.path ?? null}
           center={corridor.center}
           zoom={corridor.zoom}
           bbox={corridor.id === "all" ? null : corridor.bbox}

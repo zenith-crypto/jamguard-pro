@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { TrafficMap } from "@/components/traffic-map";
 import { useCorridor } from "@/hooks/use-corridor";
 import { inBbox } from "@/lib/corridors";
+import { useGreenWave } from "@/hooks/use-green-wave";
 
 export const Route = createFileRoute("/incidents")({
   head: () => ({
@@ -51,6 +52,7 @@ function IncidentsPage() {
   });
 
   const { corridor } = useCorridor();
+  const { activeWave: emergencyWave } = useGreenWave();
   const allIncidents = incidentsQ.data ?? [];
   const incidents = allIncidents.filter((i) => inBbox(i.lat, i.lng, corridor));
   const hazards = incidents.filter(
@@ -156,6 +158,7 @@ function IncidentsPage() {
             <TrafficMap
               hotspots={incidents.filter((i) => i.type !== "green_wave_activated")}
               greenWavePath={greenWavePath}
+              emergencyPath={emergencyWave?.path ?? null}
               center={corridor.center}
               zoom={corridor.zoom}
               bbox={corridor.id === "all" ? null : corridor.bbox}
