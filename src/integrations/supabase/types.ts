@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      active_green_waves: {
+        Row: {
+          activated_at: string
+          activated_by: string | null
+          dest_lat: number
+          dest_lng: number
+          destination_hospital: string
+          ended_at: string | null
+          id: string
+          origin_lat: number
+          origin_lng: number
+          path: Json
+          status: string
+        }
+        Insert: {
+          activated_at?: string
+          activated_by?: string | null
+          dest_lat: number
+          dest_lng: number
+          destination_hospital: string
+          ended_at?: string | null
+          id?: string
+          origin_lat: number
+          origin_lng: number
+          path?: Json
+          status?: string
+        }
+        Update: {
+          activated_at?: string
+          activated_by?: string | null
+          dest_lat?: number
+          dest_lng?: number
+          destination_hospital?: string
+          ended_at?: string | null
+          id?: string
+          origin_lat?: number
+          origin_lng?: number
+          path?: Json
+          status?: string
+        }
+        Relationships: []
+      }
       congestion_predictions: {
         Row: {
           created_at: string
