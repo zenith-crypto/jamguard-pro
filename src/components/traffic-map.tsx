@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { MapContainer, TileLayer, CircleMarker, Tooltip, Polyline, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { severityColor } from "@/components/severity-badge";
@@ -47,6 +47,8 @@ type Props = {
   zoom?: number;
   bbox?: [number, number, number, number] | null;
   className?: string;
+  /** Optional Leaflet child layers (e.g. ST-GNN graph overlay) */
+  children?: ReactNode;
 };
 
 export function TrafficMap({
@@ -57,6 +59,7 @@ export function TrafficMap({
   zoom = 11,
   bbox = null,
   className,
+  children,
 }: Props) {
   // react-leaflet needs window — mount only on client
   const [mounted, setMounted] = useState(false);
@@ -77,6 +80,10 @@ export function TrafficMap({
           url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
         />
         <MapView center={center} zoom={zoom} bbox={bbox} />
+
+        {/* ST-GNN graph or other custom layers */}
+        {children}
+
         {hotspots.map((h) => {
           const color = severityColor(h.severity);
           const isHot = h.severity === "critical" || h.severity === "high";

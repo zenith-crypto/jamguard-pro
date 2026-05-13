@@ -2,13 +2,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Gauge, TrendingDown, Leaf, Clock } from "lucide-react";
+import { Gauge, TrendingDown, Leaf, Clock, Brain } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { TrafficMap, type Hotspot } from "@/components/traffic-map";
 import { GlassPanel, PanelHeader } from "@/components/glass-panel";
 import { CountUp } from "@/components/count-up";
 import { SeverityBadge } from "@/components/severity-badge";
 import { PredictiveTimeline } from "@/components/predictive-timeline";
+import {
+  STGNNGraphOverlay,
+  ForecastTimeSlider,
+  type TrafficPrediction,
+} from "@/components/stgnn-graph";
 import { useAuth } from "@/hooks/use-auth";
 import { useCorridor } from "@/hooks/use-corridor";
 import { inBbox } from "@/lib/corridors";
@@ -71,10 +76,22 @@ function CommandDashboard() {
     },
   });
 
+  // ST-GNN traffic predictions for the graph overlay
+  const stgnnQ = useQuery({
+    queryKey: ["traffic-predictions-stgnn"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("traffic_predictions")
+        .select("*")
+        .order("prediction_time", { ascending: true });
+      if (error) throw error;
+      return data as TrafficPrediction[];
+    },
+  });
+
+  const [forecastStep, setForecastStep] = useState(0);
+
   // Live KPIs sourced from `live_metrics` table with Realtime subscription.
-  // Writes are admin-only (see RLS); the heartbeat that drives demo updates
-  // is gated on the current user's admin role and routed through a
-  // server function that re-validates the role server-side.
   const { isAdmin } = useAuth();
   const tickFn = useServerFn(updateLiveMetrics);
   const [metrics, setMetrics] = useState<{
@@ -100,7 +117,7 @@ function CommandDashboard() {
       rowId = data.id;
       setMetrics(data);
 
-      if (!isAdmin) return; // Only admins drive updates
+      if (!isAdmin) return;
       let t = 0;
       driver = setInterval(() => {
         t += 1;
@@ -112,9 +129,7 @@ function CommandDashboard() {
             congestion_reduction: 28 + Math.cos(t / 5) * 2.2,
             co2_saved_today: 1840 + (t % 60) * 7,
           },
-        }).catch(() => {
-          /* swallow — non-admins or transient failures shouldn't break the UI */
-        });
+        }).catch(() => {});
       }, 3000);
     })();
 
@@ -147,6 +162,8 @@ function CommandDashboard() {
     .filter((i) => i.type !== "green_wave_activated")
     .filter((i) => inBbox(i.lat, i.lng, corridor));
 
+  const stgnnPredictions = stgnnQ.data ?? [];
+
   return (
     <div className="absolute inset-0 grid-bg">
       {/* Map fills the container */}
@@ -158,7 +175,16 @@ function CommandDashboard() {
           zoom={corridor.zoom}
           bbox={corridor.id === "all" ? null : corridor.bbox}
           className="h-full w-full"
-        />
+        >
+          {/* ST-GNN spatiotemporal graph overlay — rendered inside the Leaflet map */}
+          {stgnnPredictions.length > 0 && (
+            <STGNNGraphOverlay
+              predictions={stgnnPredictions}
+              sliderStep={forecastStep}
+              onSliderChange={setForecastStep}
+            />
+          )}
+        </TrafficMap>
       </div>
 
       {/* KPI strip */}
@@ -183,15 +209,26 @@ function CommandDashboard() {
         />
       </div>
 
-      {/* Right rail: predictive timeline */}
-      <div className="pointer-events-auto absolute right-3 top-28 bottom-3 z-20 hidden w-[340px] lg:block">
+      {/* Model badge — floats below KPI strip on the right */}
+      <div className="pointer-events-none absolute right-3 z-20 hidden lg:flex"
+        style={{ top: "calc(0.75rem + 76px + 0.75rem)" }}>
+        <div className="flex items-center gap-1.5 rounded-md border border-primary/40 bg-[oklch(0.14_0.02_250/0.88)] px-2.5 py-1.5 backdrop-blur-md neon-cyan">
+          <Brain className="h-3.5 w-3.5 text-primary animate-pulse-soft" />
+          <span className="font-display text-[10px] uppercase tracking-[0.22em] text-primary text-glow-cyan">
+            Model: ST-GNN + Transformer
+          </span>
+        </div>
+      </div>
+
+      {/* Right rail: predictive timeline — pushed up to avoid the time slider */}
+      <div className="pointer-events-auto absolute right-3 top-28 bottom-28 z-20 hidden w-[340px] lg:block">
         <PredictiveTimeline
           predictions={(predictionsQ.data ?? []).filter((p) => inBbox(p.lat, p.lng, corridor))}
         />
       </div>
 
-      {/* Bottom mini-feed */}
-      <div className="pointer-events-auto absolute inset-x-3 bottom-3 z-20 lg:right-[360px]">
+      {/* Bottom mini-feed — sits above the slider */}
+      <div className="pointer-events-auto absolute inset-x-3 bottom-28 z-20 lg:right-[360px]">
         <GlassPanel strong className="overflow-hidden">
           <PanelHeader title="Live Incident Feed" caption="last 3 events" />
           <div className="grid gap-px bg-[var(--glass-border)] sm:grid-cols-3">
@@ -211,6 +248,13 @@ function CommandDashboard() {
           </div>
         </GlassPanel>
       </div>
+
+      {/* Forecast Time Slider — docked at the bottom of the map */}
+      <ForecastTimeSlider
+        step={forecastStep}
+        onChange={setForecastStep}
+        loading={stgnnQ.isLoading}
+      />
     </div>
   );
 }

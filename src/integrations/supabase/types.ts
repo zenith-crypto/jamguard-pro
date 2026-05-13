@@ -131,6 +131,45 @@ export type Database = {
         }
         Relationships: []
       }
+      traffic_predictions: {
+        Row: {
+          id: string
+          road_name: string
+          prediction_time: string
+          congestion_score: number
+          predicted_speed: number
+          lat_start: number
+          lng_start: number
+          lat_end: number
+          lng_end: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          road_name: string
+          prediction_time: string
+          congestion_score: number
+          predicted_speed: number
+          lat_start: number
+          lng_start: number
+          lat_end: number
+          lng_end: number
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          road_name?: string
+          prediction_time?: string
+          congestion_score?: number
+          predicted_speed?: number
+          lat_start?: number
+          lng_start?: number
+          lat_end?: number
+          lng_end?: number
+          created_at?: string
+        }
+        Relationships: []
+      }
       traffic_incidents: {
         Row: {
           id: string
