@@ -3,11 +3,30 @@ import { MapContainer, TileLayer, CircleMarker, Tooltip, Polyline, useMap } from
 import "leaflet/dist/leaflet.css";
 import { severityColor } from "@/components/severity-badge";
 
-function MapView({ center, zoom }: { center: [number, number]; zoom: number }) {
+function MapView({
+  center,
+  zoom,
+  bbox,
+}: {
+  center: [number, number];
+  zoom: number;
+  bbox?: [number, number, number, number] | null;
+}) {
   const map = useMap();
   useEffect(() => {
-    map.flyTo(center, zoom, { duration: 0.8 });
-  }, [map, center[0], center[1], zoom]);
+    if (bbox) {
+      const [minLat, maxLat, minLng, maxLng] = bbox;
+      map.flyToBounds(
+        [
+          [minLat, minLng],
+          [maxLat, maxLng],
+        ],
+        { duration: 0.8, padding: [40, 40], maxZoom: 14 },
+      );
+    } else {
+      map.flyTo(center, zoom, { duration: 0.8 });
+    }
+  }, [map, center[0], center[1], zoom, bbox?.[0], bbox?.[1], bbox?.[2], bbox?.[3]]);
   return null;
 }
 
