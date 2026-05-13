@@ -188,7 +188,7 @@ function CommandDashboard() {
       </div>
 
       {/* Bottom mini-feed */}
-      <div className="pointer-events-auto absolute inset-x-3 bottom-3 z-20 lg:right-[340px]">
+      <div className="pointer-events-auto absolute inset-x-3 bottom-3 z-20 lg:right-[360px]">
         <GlassPanel strong className="overflow-hidden">
           <PanelHeader title="Live Incident Feed" caption="last 3 events" />
           <div className="grid gap-px bg-[var(--glass-border)] sm:grid-cols-3">
