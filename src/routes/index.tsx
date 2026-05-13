@@ -2,12 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Gauge, TrendingDown, Leaf, Radar, Clock } from "lucide-react";
+import { Gauge, TrendingDown, Leaf, Clock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { TrafficMap, type Hotspot } from "@/components/traffic-map";
 import { GlassPanel, PanelHeader } from "@/components/glass-panel";
 import { CountUp } from "@/components/count-up";
 import { SeverityBadge } from "@/components/severity-badge";
+import { PredictiveTimeline } from "@/components/predictive-timeline";
 import { useAuth } from "@/hooks/use-auth";
 import { useCorridor } from "@/hooks/use-corridor";
 import { inBbox } from "@/lib/corridors";
@@ -179,29 +180,15 @@ function CommandDashboard() {
         />
       </div>
 
-      {/* Right rail: 30-min forecasting */}
-      <div className="pointer-events-auto absolute right-3 top-28 bottom-3 z-20 hidden w-[320px] lg:block">
-        <GlassPanel strong className="flex h-full flex-col overflow-hidden">
-          <PanelHeader
-            title="30-Min Proactive Forecast"
-            caption="ST-GNN · prob. of congestion"
-            right={<Radar className="h-4 w-4 text-primary animate-pulse-soft" />}
-          />
-          <div className="flex-1 space-y-2 overflow-y-auto p-3">
-            {(predictionsQ.data ?? [])
-              .filter((p) => inBbox(p.lat, p.lng, corridor))
-              .map((p) => (
-                <ForecastCard key={p.id} p={p} />
-              ))}
-            {predictionsQ.isLoading && (
-              <div className="font-display text-[11px] text-muted-foreground">Loading…</div>
-            )}
-          </div>
-        </GlassPanel>
+      {/* Right rail: predictive timeline */}
+      <div className="pointer-events-auto absolute right-3 top-28 bottom-3 z-20 hidden w-[340px] lg:block">
+        <PredictiveTimeline
+          predictions={(predictionsQ.data ?? []).filter((p) => inBbox(p.lat, p.lng, corridor))}
+        />
       </div>
 
       {/* Bottom mini-feed */}
-      <div className="pointer-events-auto absolute inset-x-3 bottom-3 z-20 lg:right-[340px]">
+      <div className="pointer-events-auto absolute inset-x-3 bottom-3 z-20 lg:right-[360px]">
         <GlassPanel strong className="overflow-hidden">
           <PanelHeader title="Live Incident Feed" caption="last 3 events" />
           <div className="grid gap-px bg-[var(--glass-border)] sm:grid-cols-3">
@@ -254,32 +241,6 @@ function Kpi({
         }`}
       >
         {value}
-      </div>
-    </div>
-  );
-}
-
-function ForecastCard({ p }: { p: Prediction }) {
-  const pct = Math.round(p.probability * 100);
-  const sev =
-    p.probability >= 0.85 ? "critical" : p.probability >= 0.7 ? "high" : p.probability >= 0.55 ? "medium" : "low";
-  return (
-    <div className="rounded-md border border-[var(--glass-border)] bg-[oklch(0.18_0.025_250/0.7)] p-3">
-      <div className="flex items-start justify-between gap-2">
-        <div className="font-display text-[12px] leading-tight text-foreground">
-          {p.road_segment}
-        </div>
-        <SeverityBadge severity={sev} />
-      </div>
-      <div className="mt-2 flex items-center justify-between font-display text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-        <span>{p.timeframe}</span>
-        <span className="text-primary">{pct}%</span>
-      </div>
-      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-background/60">
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all duration-700"
-          style={{ width: `${pct}%` }}
-        />
       </div>
     </div>
   );
