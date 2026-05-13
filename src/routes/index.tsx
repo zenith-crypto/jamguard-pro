@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useCorridor } from "@/hooks/use-corridor";
 import { inBbox } from "@/lib/corridors";
 import { updateLiveMetrics } from "@/lib/live-metrics.functions";
+import { useGreenWave } from "@/hooks/use-green-wave";
 
 export const Route = createFileRoute("/")({
   head: () => ({
