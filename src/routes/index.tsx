@@ -180,25 +180,11 @@ function CommandDashboard() {
         />
       </div>
 
-      {/* Right rail: 30-min forecasting */}
-      <div className="pointer-events-auto absolute right-3 top-28 bottom-3 z-20 hidden w-[320px] lg:block">
-        <GlassPanel strong className="flex h-full flex-col overflow-hidden">
-          <PanelHeader
-            title="30-Min Proactive Forecast"
-            caption="ST-GNN · prob. of congestion"
-            right={<Radar className="h-4 w-4 text-primary animate-pulse-soft" />}
-          />
-          <div className="flex-1 space-y-2 overflow-y-auto p-3">
-            {(predictionsQ.data ?? [])
-              .filter((p) => inBbox(p.lat, p.lng, corridor))
-              .map((p) => (
-                <ForecastCard key={p.id} p={p} />
-              ))}
-            {predictionsQ.isLoading && (
-              <div className="font-display text-[11px] text-muted-foreground">Loading…</div>
-            )}
-          </div>
-        </GlassPanel>
+      {/* Right rail: predictive timeline */}
+      <div className="pointer-events-auto absolute right-3 top-28 bottom-3 z-20 hidden w-[340px] lg:block">
+        <PredictiveTimeline
+          predictions={(predictionsQ.data ?? []).filter((p) => inBbox(p.lat, p.lng, corridor))}
+        />
       </div>
 
       {/* Bottom mini-feed */}
