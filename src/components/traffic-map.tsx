@@ -44,6 +44,7 @@ type Props = {
   greenWavePath?: [number, number][] | null;
   center?: [number, number];
   zoom?: number;
+  bbox?: [number, number, number, number] | null;
   className?: string;
 };
 
@@ -52,6 +53,7 @@ export function TrafficMap({
   greenWavePath = null,
   center = [28.6139, 77.209],
   zoom = 11,
+  bbox = null,
   className,
 }: Props) {
   // react-leaflet needs window — mount only on client
